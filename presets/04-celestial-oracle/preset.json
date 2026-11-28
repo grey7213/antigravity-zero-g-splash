@@ -8,11 +8,12 @@
   "tagline": "Moonlight binds the stars.",
   "subtitleCn": "星穹神谕 · 弦月觉醒",
   "rarityTag": "04 // CELESTIAL ORACLE",
-  "closed": "presets/04-celestial-oracle/closed.jpg",
-  "awake": "presets/04-celestial-oracle/awake.jpg",
-  "blueprint": "presets/04-celestial-oracle/blueprint.png",
-  "impactBw": "presets/04-celestial-oracle/impact_bw.jpg",
-  "impactGold": "presets/04-celestial-oracle/impact_accent.jpg",
+  "closed": "presets/04-celestial-oracle/closed.webp",
+  "awake": "presets/04-celestial-oracle/awake.webp",
+  "sketchInk": "presets/04-celestial-oracle/sketch_ink.png",
+  "blueprint": "presets/04-celestial-oracle/sketch_ink.png",
+  "impactInvert": "presets/04-celestial-oracle/impact_invert.webp",
+  "impactCrimson": "presets/04-celestial-oracle/impact_crimson.webp",
   "audio": "splash/assets/sfx_ignition.mp3",
   "voice": ""
 }

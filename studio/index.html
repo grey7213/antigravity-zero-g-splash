@@ -304,7 +304,7 @@
     <header>
       <div class="brand">
         <div class="brand-dot"></div>
-        <div>ANTIGRAVITY ZERO-G STUDIO <span class="sub">v2.2 原生生态版</span></div>
+        <div>ANTIGRAVITY ZERO-G STUDIO <span class="sub">v3.0 手绘作画冲击版</span></div>
       </div>
       <div style="font-size: 12px; color: var(--slate)">实时拖拽 MJ 立绘 · 盲盒随机 · 5 主题 · 4 星盘 · 4 特效</div>
     </header>
@@ -567,13 +567,16 @@
         });
 
         function buildArtUrlsForPreset(p) {
-          if (!p || !p.blueprint) return null;
+          if (!p || (!p.sketchInk && !p.blueprint)) return null;
+          const sk = p.sketchInk || p.blueprint;
+          const inv = p.impactInvert || p.impactBw;
+          const crim = p.impactCrimson || p.impactGold;
           return {
             closed: p.closed ? "../" + p.closed : "",
             awake: p.awake ? "../" + p.awake : "",
-            blueprint: p.blueprint ? "../" + p.blueprint : "",
-            impactBw: p.impactBw ? "../" + p.impactBw : "",
-            impactGold: p.impactGold ? "../" + p.impactGold : "",
+            sketchInk: sk ? "../" + sk : "",
+            impactInvert: inv ? "../" + inv : "",
+            impactCrimson: crim ? "../" + crim : "",
           };
         }
 

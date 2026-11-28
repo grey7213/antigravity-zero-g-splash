@@ -8,11 +8,12 @@
   "tagline": "Sever the gravity lock.",
   "subtitleCn": "赤蚀断界 · 双月刃弧",
   "rarityTag": "03 // CRIMSON RONIN",
-  "closed": "presets/03-crimson-ronin/closed.jpg",
-  "awake": "presets/03-crimson-ronin/awake.jpg",
-  "blueprint": "presets/03-crimson-ronin/blueprint.png",
-  "impactBw": "presets/03-crimson-ronin/impact_bw.jpg",
-  "impactGold": "presets/03-crimson-ronin/impact_accent.jpg",
+  "closed": "presets/03-crimson-ronin/closed.webp",
+  "awake": "presets/03-crimson-ronin/awake.webp",
+  "sketchInk": "presets/03-crimson-ronin/sketch_ink.png",
+  "blueprint": "presets/03-crimson-ronin/sketch_ink.png",
+  "impactInvert": "presets/03-crimson-ronin/impact_invert.webp",
+  "impactCrimson": "presets/03-crimson-ronin/impact_crimson.webp",
   "audio": "splash/assets/sfx_ignition.mp3",
   "voice": ""
 }

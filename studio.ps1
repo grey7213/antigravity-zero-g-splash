@@ -63,13 +63,16 @@ function Write-RuntimeConfigFromConfig {
         if (Test-Path $pj) {
             try {
                 $pObj = Get-Content -Path $pj -Raw -Encoding UTF8 | ConvertFrom-Json
-                if ($pObj.blueprint) {
+                if ($pObj.blueprint -or $pObj.sketchInk) {
+                    $sk = if ($pObj.sketchInk) { $pObj.sketchInk } else { $pObj.blueprint }
+                    $inv = if ($pObj.impactInvert) { $pObj.impactInvert } else { $pObj.impactBw }
+                    $crim = if ($pObj.impactCrimson) { $pObj.impactCrimson } else { $pObj.impactGold }
                     $artUrls = [ordered]@{
                         closed = if ($pObj.closed) { "../" + ($pObj.closed -replace "\\","/") } else { "" }
                         awake = if ($pObj.awake) { "../" + ($pObj.awake -replace "\\","/") } else { "" }
-                        blueprint = if ($pObj.blueprint) { "../" + ($pObj.blueprint -replace "\\","/") } else { "" }
-                        impactBw = if ($pObj.impactBw) { "../" + ($pObj.impactBw -replace "\\","/") } else { "" }
-                        impactGold = if ($pObj.impactGold) { "../" + ($pObj.impactGold -replace "\\","/") } else { "" }
+                        sketchInk = if ($sk) { "../" + ($sk -replace "\\","/") } else { "" }
+                        impactInvert = if ($inv) { "../" + ($inv -replace "\\","/") } else { "" }
+                        impactCrimson = if ($crim) { "../" + ($crim -replace "\\","/") } else { "" }
                     }
                 }
             } catch {}
@@ -119,13 +122,16 @@ $browserProc = $null
 $tempProfile = $null
 
 if (-not $HeadlessTest) {
-    $browsers = @(
-        "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-        "C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    $chromeFirst = @(
         "C:\Program Files\Google\Chrome\Application\chrome.exe",
-        "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
+        "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        (Join-Path $env:LOCALAPPDATA "Google\Chrome\Application\chrome.exe")
     )
-    $browserExe = $browsers | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $edgeFallback = @(
+        "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        "C:\Program Files\Microsoft\Edge\Application\msedge.exe"
+    )
+    $browserExe = ($chromeFirst + $edgeFallback) | Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($browserExe) {
         $tempProfile = Join-Path $env:TEMP ("agy_studio_" + [System.Guid]::NewGuid().ToString("N").Substring(0, 8))
         New-Item -ItemType Directory -Force -Path $tempProfile | Out-Null
@@ -133,8 +139,11 @@ if (-not $HeadlessTest) {
         $browserProc = Start-Process -FilePath $browserExe -ArgumentList @(
             "--app=$studioUrl",
             "--window-size=1420,880",
+            "--guest",
             "--no-first-run",
             "--no-default-browser-check",
+            "--disable-sync",
+            "--disable-features=msImplicitSignIn,msEdgeAccountConsistency,msEdgeFRE,msFre",
             "--user-data-dir=`"$tempProfile`""
         ) -PassThru
     }

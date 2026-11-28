@@ -8,11 +8,12 @@
   "tagline": "Beyond the stars, gravity lets go.",
   "subtitleCn": "引力失重 · 异瞳觉醒",
   "rarityTag": "01 // ECLIPSE SOVEREIGN",
-  "closed": "presets/01-eclipse-sovereign/closed.jpg",
-  "awake": "presets/01-eclipse-sovereign/awake.jpg",
-  "blueprint": "presets/01-eclipse-sovereign/blueprint.png",
-  "impactBw": "presets/01-eclipse-sovereign/impact_bw.jpg",
-  "impactGold": "presets/01-eclipse-sovereign/impact_accent.jpg",
+  "closed": "presets/01-eclipse-sovereign/closed.webp",
+  "awake": "presets/01-eclipse-sovereign/awake.webp",
+  "sketchInk": "presets/01-eclipse-sovereign/sketch_ink.png",
+  "blueprint": "presets/01-eclipse-sovereign/sketch_ink.png",
+  "impactInvert": "presets/01-eclipse-sovereign/impact_invert.webp",
+  "impactCrimson": "presets/01-eclipse-sovereign/impact_crimson.webp",
   "audio": "splash/assets/sfx_ignition.mp3",
   "voice": ""
 }

@@ -8,7 +8,7 @@ set "AGY=%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe"
 
 echo.
 echo  ================================================================
-echo   Antigravity Zero-G Splash v2.2 - Native Installer
+echo   Antigravity Zero-G Splash v3.0 - Native Installer
 echo  ================================================================
 echo.
 
@@ -56,8 +56,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$plugSrc = Join-Path $dst 'antigravity-plugin'; " ^
   "$plugDst = Join-Path $env:USERPROFILE '.gemini\config\plugins\antigravity-splash'; " ^
   "if (Test-Path $plugSrc) { " ^
-  "  if (Test-Path $plugDst) { Remove-Item -Recurse -Force $plugDst }; " ^
-  "  Copy-Item -Recurse -Force $plugSrc $plugDst; " ^
+  "  New-Item -ItemType Directory -Force -Path $plugDst | Out-Null; " ^
+  "  robocopy $plugSrc $plugDst /E | Out-Null; " ^
   "  $mcpFile = Join-Path $plugDst 'mcp-server.mjs'; " ^
   "  $mcpCfg = @{ mcpServers = @{ 'antigravity-splash' = @{ command='node'; args=@($mcpFile); env=@{ AGY_SPLASH_HOME=$dst } } } }; " ^
   "  [System.IO.File]::WriteAllText((Join-Path $plugDst 'mcp_config.json'), ($mcpCfg | ConvertTo-Json -Depth 6), [System.Text.UTF8Encoding]::new($false)); " ^

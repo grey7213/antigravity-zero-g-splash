@@ -15,7 +15,7 @@ $RuntimeConfigJs = Join-Path $SplashDir "runtime-config.js"
 $cfg = [ordered]@{
     userName = ""
     playMode = "fixed"
-    activePreset = "default-eclipse"
+    activePreset = "01-eclipse-sovereign"
     theme = "eclipse-gold"
     customColors = @{ enabled = $false; primary = "#F5B73B"; secondary = "#5CE1E6"; bg = "#07080D" }
     fxStyle = "sakuga-slash"
@@ -26,8 +26,8 @@ $cfg = [ordered]@{
     mouseParallax = $true
     durationSec = 6.5
     tagline = "Beyond the stars, gravity lets go."
-    subtitleCn = "引力失重 · 协议苏醒"
-    rarityTag = "ZERO-G // ECLIPSE"
+    subtitleCn = "引力失重 · 异瞳觉醒"
+    rarityTag = "01 // ECLIPSE SOVEREIGN"
     lateNightGreeting = $true
     showRarityBadge = $true
     enableSound = $true
@@ -116,17 +116,20 @@ function Resolve-RelUri {
 }
 
 $artUrlsPayload = $null
-if ($chosenPreset -and $chosenPreset.blueprint -and [string]::IsNullOrWhiteSpace($cfg.customImage)) {
+if ($chosenPreset -and [string]::IsNullOrWhiteSpace($cfg.customImage)) {
+    $sketchRel = if ($chosenPreset.sketchInk) { $chosenPreset.sketchInk } else { $chosenPreset.blueprint }
+    $invRel = if ($chosenPreset.impactInvert) { $chosenPreset.impactInvert } else { $chosenPreset.impactBw }
+    $crimRel = if ($chosenPreset.impactCrimson) { $chosenPreset.impactCrimson } else { $chosenPreset.impactGold }
     $artUrlsPayload = [ordered]@{
         closed = Resolve-RelUri $chosenPreset.closed
         awake = Resolve-RelUri $chosenPreset.awake
-        blueprint = Resolve-RelUri $chosenPreset.blueprint
-        impactBw = Resolve-RelUri $chosenPreset.impactBw
-        impactGold = Resolve-RelUri $chosenPreset.impactGold
+        sketchInk = Resolve-RelUri $sketchRel
+        impactInvert = Resolve-RelUri $invRel
+        impactCrimson = Resolve-RelUri $crimRel
     }
 }
 
-# 3. Write splash/runtime-config.js (avoids file:// fetch CORS issues)
+# 3. Write splash/runtime-config.js
 $runtimePayload = [ordered]@{
     userName = $cfg.userName
     playMode = $cfg.playMode
@@ -179,14 +182,21 @@ if (-not $PreviewOnly) {
     }
 }
 
-# 5. Find Edge or Chrome for frameless fullscreen --app splash
-$browsers = @(
-    "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-    "C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+# 5. Prefer Google Chrome FIRST (zero MS sync modal!), fallback to Edge with sync/FRE disabled
+$chromeCandidates = @(
     "C:\Program Files\Google\Chrome\Application\chrome.exe",
-    "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
+    "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    (Join-Path $env:LOCALAPPDATA "Google\Chrome\Application\chrome.exe")
 )
-$browser = $browsers | Where-Object { Test-Path $_ } | Select-Object -First 1
+$edgeCandidates = @(
+    "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "C:\Program Files\Microsoft\Edge\Application\msedge.exe"
+)
+
+$chromeExe = $chromeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+$edgeExe = $edgeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+$browser = if ($chromeExe) { $chromeExe } else { $edgeExe }
+
 if (-not $browser -or -not (Test-Path $SplashHtml)) {
     exit 0
 }
@@ -195,43 +205,78 @@ $splashUri = ([System.Uri](Resolve-Path $SplashHtml).Path).AbsoluteUri
 $tempProfile = Join-Path $env:TEMP ("agy_splash_" + [System.Guid]::NewGuid().ToString("N").Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $tempProfile | Out-Null
 
-$argsList = @(
-    "--app=$splashUri",
-    "--start-fullscreen",
-    "--kiosk",
-    "--autoplay-policy=no-user-gesture-required",
-    "--disable-features=TranslateUI",
-    "--no-first-run",
-    "--no-default-browser-check",
-    "--user-data-dir=`"$tempProfile`""
-)
+# True borderless --kiosk covers 100% of screen including Windows Taskbar
+if ($chromeExe) {
+    $argsList = @(
+        "--kiosk",
+        "`"$splashUri`"",
+        "--guest",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-sync",
+        "--disable-features=TranslateUI",
+        "--autoplay-policy=no-user-gesture-required",
+        "--user-data-dir=`"$tempProfile`""
+    )
+} else {
+    $argsList = @(
+        "--kiosk",
+        "`"$splashUri`"",
+        "--edge-kiosk-type=fullscreen",
+        "--guest",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-sync",
+        "--disable-features=msImplicitSignIn,msEdgeAccountConsistency,msEdgeFRE,msFre,msEdgeOnRamp,msEdgeSync,TranslateUI",
+        "--autoplay-policy=no-user-gesture-required",
+        "--user-data-dir=`"$tempProfile`""
+    )
+}
+
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class AgyWin32 {
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+}
+"@
 
 $splashProc = Start-Process -FilePath $browser -ArgumentList $argsList -PassThru
-$timeoutMs = [int](([double]$cfg.durationSec + 4.5) * 1000)
-if ($splashProc) {
-    $exited = $splashProc.WaitForExit($timeoutMs)
-    if (-not $exited) {
+$maxWaitMs = [int](([double]$cfg.durationSec + 3.5) * 1000)
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+$pinnedTopmost = $false
+$HWND_TOPMOST = [IntPtr](-1)
+
+while ($splashProc -and -not $splashProc.HasExited -and $sw.ElapsedMilliseconds -lt $maxWaitMs) {
+    $splashProc.Refresh()
+    if (-not $pinnedTopmost -and $splashProc.MainWindowHandle -ne 0) {
+        [AgyWin32]::SetWindowPos($splashProc.MainWindowHandle, $HWND_TOPMOST, 0, 0, 0, 0, 0x0003) | Out-Null
+        [AgyWin32]::SetForegroundWindow($splashProc.MainWindowHandle) | Out-Null
+        $pinnedTopmost = $true
+    }
+    if ($splashProc.MainWindowTitle -like "*__AGY_DONE__*") {
+        break
+    }
+    Start-Sleep -Milliseconds 50
+}
+
+if ($splashProc -and -not $splashProc.HasExited) {
+    try { $splashProc.CloseMainWindow() | Out-Null } catch {}
+    Start-Sleep -Milliseconds 80
+    if (-not $splashProc.HasExited) {
         Stop-Process -Id $splashProc.Id -Force -ErrorAction SilentlyContinue
     }
 }
 
 Remove-Item -Path $tempProfile -Recurse -Force -ErrorAction SilentlyContinue
 
-# 6. Bring Antigravity window to foreground if running
+# 6. Bring Antigravity window cleanly to foreground
 if (-not $PreviewOnly) {
-    try {
-        Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-public class AgyWin32 {
-    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr hWnd, int nCmdShow);
-}
-"@
-        $target = Get-Process -Name "Antigravity" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-        if ($target) {
-            [AgyWin32]::ShowWindowAsync($target.MainWindowHandle, 9) | Out-Null
-            [AgyWin32]::SetForegroundWindow($target.MainWindowHandle) | Out-Null
-        }
-    } catch {}
+    $target = Get-Process -Name "Antigravity" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+    if ($target) {
+        [AgyWin32]::ShowWindowAsync($target.MainWindowHandle, 9) | Out-Null
+        [AgyWin32]::SetForegroundWindow($target.MainWindowHandle) | Out-Null
+    }
 }

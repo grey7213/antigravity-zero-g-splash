@@ -57,13 +57,13 @@ function syncRuntimeConfig(cfg) {
   const presets = listPresets();
   const active = presets.find((p) => p.id === cfg.activePreset) || null;
   let artUrls = null;
-  if (active && active.blueprint && !cfg.customImage) {
+  if (active && (active.sketchInk || active.blueprint) && !cfg.customImage) {
     artUrls = {
       closed: toFileUrl(active.closed),
       awake: toFileUrl(active.awake),
-      blueprint: toFileUrl(active.blueprint),
-      impactBw: toFileUrl(active.impactBw),
-      impactGold: toFileUrl(active.impactGold),
+      sketchInk: toFileUrl(active.sketchInk || active.blueprint),
+      impactInvert: toFileUrl(active.impactInvert || active.impactBw),
+      impactCrimson: toFileUrl(active.impactCrimson || active.impactGold),
     };
   }
   const payload = {
@@ -230,7 +230,7 @@ function handleRpc(msg) {
       result: {
         protocolVersion: (params && params.protocolVersion) || "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "antigravity-splash", version: "2.2.0" },
+        serverInfo: { name: "antigravity-splash", version: "3.0.0" },
       },
     });
     return;
