@@ -1,0 +1,30 @@
+{
+  "userName": "",
+  "playMode": "fixed",
+  "activePreset": "01-eclipse-sovereign",
+  "theme": "eclipse-gold",
+  "customColors": {
+    "enabled": false,
+    "primary": "#F5B73B",
+    "secondary": "#5CE1E6",
+    "bg": "#07080D"
+  },
+  "fxStyle": "sakuga-slash",
+  "astrolabeStyle": "armillary",
+  "revealStyle": "laser-vertical",
+  "particleDensity": "high",
+  "shakeIntensity": 1.0,
+  "mouseParallax": true,
+  "durationSec": 6.5,
+  "tagline": "Beyond the stars, gravity lets go.",
+  "subtitleCn": "引力失重 · 异瞳觉醒",
+  "rarityTag": "01 // ECLIPSE SOVEREIGN",
+  "lateNightGreeting": true,
+  "showRarityBadge": true,
+  "enableSound": true,
+  "customAudio": "",
+  "customVoice": "",
+  "customImage": "",
+  "customClosedImage": "",
+  "antigravityPath": ""
+}

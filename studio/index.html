@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Antigravity Zero-G Studio · 客制化工作台</title>
+    <style>
+      :root {
+        --bg: #080a0f;
+        --panel: #0e1118;
+        --panel-2: #141824;
+        --line: rgba(232, 238, 255, 0.11);
+        --gold: #f5b73b;
+        --silver: #e8eeff;
+        --slate: #8490a7;
+        --cyan: #5ce1e6;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--bg);
+        color: var(--silver);
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        height: 52px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        background: #0b0d14;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+      }
+      .brand-dot {
+        width: 10px;
+        height: 10px;
+        background: var(--gold);
+        transform: rotate(45deg);
+      }
+      .brand span.sub {
+        font-weight: 400;
+        color: var(--slate);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .workspace {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        min-height: 0;
+      }
+      .stage-col {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 20px;
+        border-right: 1px solid var(--line);
+        gap: 14px;
+        min-height: 0;
+      }
+      .preview-box {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #05060a;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .preview-box iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+      }
+      .transport {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .transport-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn {
+        background: var(--panel-2);
+        color: var(--silver);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .btn:hover {
+        border-color: var(--gold);
+      }
+      .btn-gold {
+        background: var(--gold);
+        color: #07080d;
+        border-color: var(--gold);
+      }
+      .btn-gold:hover {
+        background: #ffca58;
+      }
+      input[type="range"] {
+        accent-color: var(--gold);
+        flex: 1;
+        cursor: pointer;
+      }
+      .time-readout {
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: var(--gold);
+        min-width: 78px;
+        text-align: right;
+      }
+      .inspector-col {
+        display: flex;
+        flex-direction: column;
+        background: var(--panel);
+        min-height: 0;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-bottom: 1px solid var(--line);
+      }
+      .tab {
+        padding: 12px 8px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--slate);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+      }
+      .tab.active {
+        color: var(--gold);
+        border-bottom-color: var(--gold);
+        background: rgba(245, 183, 59, 0.05);
+      }
+      .tab-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .section-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--slate);
+        margin-bottom: 8px;
+      }
+      .chip-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .option-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--panel-2);
+        cursor: pointer;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .option-card.active {
+        border-color: var(--gold);
+        background: rgba(245, 183, 59, 0.1);
+      }
+      .option-card small {
+        color: var(--slate);
+        font-size: 11px;
+      }
+      .swatch-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .swatch {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 6px;
+        text-align: center;
+        font-size: 11px;
+        cursor: pointer;
+        background: var(--panel-2);
+      }
+      .swatch.active {
+        border-color: var(--gold);
+      }
+      .swatch-bar {
+        height: 8px;
+        border-radius: 4px;
+        margin-bottom: 6px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        color: var(--slate);
+      }
+      .field input[type="text"],
+      .field select {
+        background: #090b10;
+        border: 1px solid var(--line);
+        color: var(--silver);
+        border-radius: 7px;
+        padding: 8px 10px;
+        font-size: 12px;
+        outline: none;
+      }
+      .field input[type="text"]:focus {
+        border-color: var(--gold);
+      }
+      .drop-zone {
+        border: 1px dashed rgba(245, 183, 59, 0.45);
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--slate);
+        background: rgba(245, 183, 59, 0.03);
+        cursor: pointer;
+      }
+      .drop-zone:hover {
+        background: rgba(245, 183, 59, 0.08);
+        color: var(--silver);
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        padding: 6px 0;
+      }
+      .prompt-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--panel-2);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .prompt-card pre {
+        white-space: pre-wrap;
+        font-size: 11px;
+        color: var(--slate);
+        line-height: 1.45;
+        max-height: 74px;
+        overflow: hidden;
+      }
+      .footer-bar {
+        border-top: 1px solid var(--line);
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #0b0d14;
+        gap: 10px;
+      }
+      #status-toast {
+        font-size: 12px;
+        color: var(--cyan);
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>ANTIGRAVITY ZERO-G STUDIO <span class="sub">v2.2 原生生态版</span></div>
+      </div>
+      <div style="font-size: 12px; color: var(--slate)">实时拖拽 MJ 立绘 · 盲盒随机 · 5 主题 · 4 星盘 · 4 特效</div>
+    </header>
+
+    <div class="workspace">
+      <div class="stage-col">
+        <div class="preview-box">
+          <iframe id="preview-frame" src="../splash/index.html?studio=1"></iframe>
+        </div>
+        <div class="transport">
+          <div class="transport-row">
+            <button class="btn btn-gold" id="btn-play">暂停</button>
+            <button class="btn" id="btn-replay">从头重播</button>
+            <input type="range" id="scrubber" min="0" max="6.5" step="0.02" value="2.8" />
+            <div class="time-readout" id="time-readout">2.80 / 6.50s</div>
+          </div>
+          <div class="transport-row" style="justify-content: space-between">
+            <div style="display: flex; gap: 8px">
+              <button class="btn" data-jump="1.0">激光扫描 1.0s</button>
+              <button class="btn" data-jump="1.88">作画冲击 1.88s</button>
+              <button class="btn" data-jump="2.8">睁眼觉醒 2.8s</button>
+              <button class="btn" data-jump="5.75">徽标收束 5.75s</button>
+            </div>
+            <span style="font-size: 11px; color: var(--slate)">可在画面上移动鼠标测试 2.5D 视差</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-col">
+        <div class="tabs">
+          <div class="tab active" data-tab="presets">角色与盲盒</div>
+          <div class="tab" data-tab="vfx">主题与特效</div>
+          <div class="tab" data-tab="hud">文案与声音</div>
+          <div class="tab" data-tab="mj">MJ 提示词</div>
+        </div>
+
+        <div class="tab-body" id="tab-presets">
+          <div>
+            <div class="section-title">启动播放模式（盲盒可玩性）</div>
+            <div class="chip-grid" id="playmode-grid">
+              <div class="option-card" data-playmode="fixed"><b>固定角色</b><small>每次使用当前选定预设</small></div>
+              <div class="option-card" data-playmode="random"><b>随机盲盒</b><small>每次开机随机抽取角色包</small></div>
+              <div class="option-card" data-playmode="sequential"><b>顺序轮播</b><small>按角色列表依次切换</small></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-title">已安装角色预设包</div>
+            <div class="chip-grid" id="preset-list"></div>
+          </div>
+          <div>
+            <div class="section-title">一键导入 Midjourney 人物图 / 语音</div>
+            <div class="field" style="margin-bottom: 10px">
+              <label>保存到角色包 ID（新建填英文名，如 my-waifu）</label>
+              <input type="text" id="upload-preset-id" value="my-mj-hero" />
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+              <label class="drop-zone">
+                + 上传睁眼主图 (awake)
+                <input type="file" accept=".png,.jpg,.jpeg,.webp" data-slot="awake" class="hidden upload-input" />
+              </label>
+              <label class="drop-zone">
+                + 上传闭眼图 (closed 可选)
+                <input type="file" accept=".png,.jpg,.jpeg,.webp" data-slot="closed" class="hidden upload-input" />
+              </label>
+              <label class="drop-zone">
+                + 自定义音效/BGM (.mp3/.wav)
+                <input type="file" accept=".mp3,.wav,.ogg" data-slot="audio" class="hidden upload-input" />
+              </label>
+              <label class="drop-zone">
+                + 睁眼瞬间语音 (.mp3/.wav)
+                <input type="file" accept=".mp3,.wav,.ogg" data-slot="voice" class="hidden upload-input" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-body hidden" id="tab-vfx">
+          <div>
+            <div class="section-title">5 套内置配色主题</div>
+            <div class="swatch-row" id="theme-swatches"></div>
+          </div>
+          <div class="toggle-row">
+            <span>启用自定义 RGB 颜色</span>
+            <input type="checkbox" id="chk-custom-colors" />
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px" id="custom-color-pickers">
+            <div class="field"><label>主强调色</label><input type="color" id="col-primary" value="#F5B73B" /></div>
+            <div class="field"><label>副能量色</label><input type="color" id="col-secondary" value="#5CE1E6" /></div>
+            <div class="field"><label>深空底色</label><input type="color" id="col-bg" value="#07080D" /></div>
+          </div>
+          <div>
+            <div class="section-title">3D 星盘几何（Astrolabe）</div>
+            <div class="chip-grid" id="astrolabe-grid">
+              <div class="option-card" data-astrolabe="armillary"><b>浑天星盘</b><small>三层真 3D 刻度环</small></div>
+              <div class="option-card" data-astrolabe="orbit-blades"><b>双月刃弧</b><small>高速流光剑弧</small></div>
+              <div class="option-card" data-astrolabe="cyber-hex"><b>六角量子阵</b><small>赛博线框瞄准框</small></div>
+              <div class="option-card" data-astrolabe="minimal"><b>极简日蚀</b><small>单环克制高亮人物</small></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-title">觉醒爆发特效（Awakening FX）</div>
+            <div class="chip-grid" id="fx-grid">
+              <div class="option-card" data-fx="sakuga-slash"><b>作画冲击斩</b><small>黑白红金冲击帧 + 速度线</small></div>
+              <div class="option-card" data-fx="constellation-burst"><b>星网迸发</b><small>16 道星芒连线炸裂</small></div>
+              <div class="option-card" data-fx="glitch-overdrive"><b>量子故障</b><small>赛博色散条纹撕裂</small></div>
+              <div class="option-card" data-fx="eclipse-corona"><b>日蚀圣光</b><small>柔和体积光（无闪屏）</small></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-title">蓝图扫描入场（Reveal）</div>
+            <div class="chip-grid" id="reveal-grid">
+              <div class="option-card" data-reveal="laser-vertical"><b>竖向激光扫线</b></div>
+              <div class="option-card" data-reveal="radial-iris"><b>星核中心扩圈</b></div>
+              <div class="option-card" data-reveal="constellation-draw"><b>中轴对开帷幕</b></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>粒子密度</label>
+            <select id="sel-density">
+              <option value="high">高（64 碎片 + 满星尘）</option>
+              <option value="medium">中（28 碎片）</option>
+              <option value="low">低（仅背景星尘）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>震屏强度: <span id="lbl-shake">1.0</span></label>
+            <input type="range" id="rng-shake" min="0" max="1.8" step="0.1" value="1.0" />
+          </div>
+          <div class="field">
+            <label>动画总时长: <span id="lbl-dur">6.5</span> 秒</label>
+            <input type="range" id="rng-dur" min="4.0" max="9.0" step="0.5" value="6.5" />
+          </div>
+          <div class="toggle-row">
+            <span>启用鼠标 2.5D 视差倾斜</span>
+            <input type="checkbox" id="chk-parallax" checked />
+          </div>
+        </div>
+
+        <div class="tab-body hidden" id="tab-hud">
+          <div class="field"><label>问候昵称（留空自动读取 Windows 用户名）</label><input type="text" id="inp-user" /></div>
+          <div class="field"><label>英文主标语 (Tagline)</label><input type="text" id="inp-tagline" /></div>
+          <div class="field"><label>中文副标题 (Subtitle)</label><input type="text" id="inp-subcn" /></div>
+          <div class="field"><label>左上角协议角标 (Rarity Tag)</label><input type="text" id="inp-rarity" /></div>
+          <div class="toggle-row"><span>深夜彩蛋（0:00–5:00 显示 Late night coding）</span><input type="checkbox" id="chk-latenight" /></div>
+          <div class="toggle-row"><span>显示左上角协议角标</span><input type="checkbox" id="chk-rarity" /></div>
+          <div class="toggle-row"><span>开启开机音效与语音</span><input type="checkbox" id="chk-sound" /></div>
+          <div class="field"><label>Antigravity.exe 路径（留空自动探测）</label><input type="text" id="inp-agypath" /></div>
+        </div>
+
+        <div class="tab-body hidden" id="tab-mj">
+          <div style="font-size: 12px; color: var(--slate); line-height: 1.55">
+            出图后若想做「0 像素闭眼→睁眼」双态切换：用 Niji 8 原生 <b>Edit</b>（或局部涂抹双眼与星核），输入：<br />
+            <code style="color: var(--gold)">eyes calmly closed with clean dark lashes, dim dormant tiny star spark --niji 8 --raw</code>
+          </div>
+          <div id="mj-prompts-container" style="display: flex; flex-direction: column; gap: 10px"></div>
+        </div>
+
+        <div class="footer-bar">
+          <span id="status-toast">就绪</span>
+          <div style="display: flex; gap: 8px">
+            <button class="btn" id="btn-save">保存配置</button>
+            <button class="btn btn-gold" id="btn-fullscreen">保存并全屏预览</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const THEMES = [
+          { id: "eclipse-gold", name: "日蚀金", c1: "#F5B73B", c2: "#5CE1E6" },
+          { id: "astral-cyan", name: "星轨青", c1: "#5CE1E6", c2: "#A6C8FF" },
+          { id: "crimson-zero", name: "赤蚀红", c1: "#D4162B", c2: "#F5B73B" },
+          { id: "sakura-void", name: "樱夜粉", c1: "#FF6B9D", c2: "#FFD6E5" },
+          { id: "emerald-matrix", name: "苍翠矩阵", c1: "#10E5A0", c2: "#7CFFE0" },
+        ];
+
+        const MJ_PACKS = [
+          {
+            title: "Pack 1 · 星骸日蚀（银发使徒 · 旗舰）",
+            prompt:
+              "ultra-high-craft anime key visual, Arknights Endfield and Ufotable cinematography, symmetrical front-facing upper-body portrait centered in frame, face in upper-center third with clean headroom, cool sharp-featured silver-white haired young cyber-celestial protagonist floating weightlessly in zero gravity, long flowing silver-white hair fanning outward across wide 16:9 frame, sleek matte obsidian-black and brushed-gold asymmetrical high-collar techwear mantle, subtle broken metallic gold astrolabe arcs behind shoulders, piercing luminous molten solar-gold and icy cyan pupils staring directly at viewer, both hands raised symmetrically near chest framing a blazing solar-gold four-point star singularity flare, solid pitch-black obsidian void background #07080D, single strong warm solar-eclipse gold rim light carving hard-edge anime cel shadows, razor-sharp clean linework, no text, no watermark --ar 16:9 --niji 8 --raw --s 220",
+          },
+          {
+            title: "Pack 2 · 苍穹量子（赛博白发黑客）",
+            prompt:
+              "hard-edge sci-fi anime key art, Cyberpunk Edgerunners meets Arknights, symmetrical chest-up centered portrait, face in upper-center third, sharp-eyed white-haired cybernetic architect in weightless zero gravity, crisp glowing astral-cyan eyes, sleek carbon-black tactical high-collar coat with subtle geometric cyan circuit seams, translucent holographic data visor shard floating beside cheek, calm commanding expression, hands lightly poised framing a razor-sharp icy cyan quantum cube spark, clean solid pitch-black void background #060A12 with minimal sparse star dust, single cold cyan-white directional rim light, crisp hard cel shading, uncluttered dark bottom edge, no text, no watermark --ar 16:9 --niji 8 --raw --s 200",
+          },
+          {
+            title: "Pack 3 · 赤蚀断界（黑金刀灵 / 武士）",
+            prompt:
+              "dramatic Ufotable anime key visual, symmetrical centered upper-body shot, face in upper-center third, cold charismatic black-and-silver haired swordsman floating in zero gravity, intense glowing crimson-red and molten gold eyes locking onto camera, dark obsidian haori-inspired techwear coat billowing dramatically in weightless space, twin ornate black-gold katana hilts floating symmetrically behind shoulders, subtle red-gold spark embers drifting off blade edge, solid pitch-black background #090608, razor-sharp crimson and warm solar-gold rim lighting, high-contrast cel-shaded shadows, clean uncluttered lower margin, no text, no watermark --ar 16:9 --niji 8 --raw --s 250",
+          },
+          {
+            title: "Pack 4 · 星穹神谕（高定星空少女）",
+            prompt:
+              "exquisite high-craft anime key visual, Honkai Star Rail and Makoto Shinkai precision lighting, symmetrical centered chest-up portrait, face in upper-center third, ethereal celestial maiden with flowing lavender-silver hair and delicate starlight hairpins floating in zero gravity, starry night obsidian and pearl-gold celestial dress with translucent veil ribbons, radiant wide-open golden-violet constellation eyes, hands gracefully framing a floating golden crescent moon and four-point star core, clean pitch-black deep space void background #07080D, crisp golden rim light carving clean cel highlights, razor-sharp anime lineart, no purple fog clutter, no text, no watermark --ar 16:9 --niji 8 --raw --s 240",
+          },
+          {
+            title: "Pack 5 · 零界机神（圣环机甲核心 · V8.2）",
+            prompt:
+              "hardcore mecha anime key visual, Armored Core and Evangelion precision aesthetic, symmetrical centered chest-up shot of sleek obsidian-black and brushed titanium cybernetic pilot helmet or android seraph core, face plate in upper-center third with piercing glowing emerald-cyan optical slit visor, intricate exposed mechanical collar vents and floating golden halo wing-fins behind shoulders, solid pitch-black background #050C0A, razor-sharp directional key rim light, crisp metallic hard-edge reflections, clean uncluttered dark lower fifth, no text, no watermark --ar 16:9 --v 8.2 --raw --s 200",
+          },
+        ];
+
+        let state = { config: {}, presets: [] };
+        let playing = true;
+        const frame = document.getElementById("preview-frame");
+        const scrubber = document.getElementById("scrubber");
+        const timeReadout = document.getElementById("time-readout");
+        const toast = document.getElementById("status-toast");
+
+        function pushPreview(extra) {
+          const cfg = Object.assign({}, state.config, extra || {});
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: "updateConfig", config: cfg }, "*");
+          }
+        }
+
+        function setToast(msg) {
+          toast.textContent = msg;
+        }
+
+        // Tabs
+        document.querySelectorAll(".tab").forEach((el) => {
+          el.addEventListener("click", () => {
+            document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+            document.querySelectorAll(".tab-body").forEach((b) => b.classList.add("hidden"));
+            el.classList.add("active");
+            document.getElementById("tab-" + el.dataset.tab).classList.remove("hidden");
+          });
+        });
+
+        // Theme swatches
+        const swatchBox = document.getElementById("theme-swatches");
+        THEMES.forEach((th) => {
+          const d = document.createElement("div");
+          d.className = "swatch";
+          d.dataset.theme = th.id;
+          d.innerHTML = `<div class="swatch-bar" style="background:linear-gradient(90deg,${th.c1},${th.c2})"></div>${th.name}`;
+          d.onclick = () => {
+            state.config.theme = th.id;
+            state.config.customColors.enabled = false;
+            syncUI();
+            pushPreview();
+          };
+          swatchBox.appendChild(d);
+        });
+
+        // MJ Prompt cards
+        const mjBox = document.getElementById("mj-prompts-container");
+        MJ_PACKS.forEach((pk) => {
+          const card = document.createElement("div");
+          card.className = "prompt-card";
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12px">${pk.title}</b><button class="btn">复制提示词</button></div><pre>${pk.prompt}</pre>`;
+          card.querySelector("button").onclick = () => {
+            navigator.clipboard.writeText(pk.prompt).then(() => setToast("已复制：" + pk.title));
+          };
+          mjBox.appendChild(card);
+        });
+
+        function buildArtUrlsForPreset(p) {
+          if (!p || !p.blueprint) return null;
+          return {
+            closed: p.closed ? "../" + p.closed : "",
+            awake: p.awake ? "../" + p.awake : "",
+            blueprint: p.blueprint ? "../" + p.blueprint : "",
+            impactBw: p.impactBw ? "../" + p.impactBw : "",
+            impactGold: p.impactGold ? "../" + p.impactGold : "",
+          };
+        }
+
+        function renderPresetList() {
+          const list = document.getElementById("preset-list");
+          list.innerHTML = "";
+          (state.presets || []).forEach((p) => {
+            const card = document.createElement("div");
+            card.className = "option-card" + (state.config.activePreset === p.id ? " active" : "");
+            card.innerHTML = `<b>${p.name || p.id}</b><small>${p.theme} · ${p.fxStyle}</small>`;
+            card.onclick = () => {
+              state.config.activePreset = p.id;
+              state.config.theme = p.theme || state.config.theme;
+              state.config.fxStyle = p.fxStyle || state.config.fxStyle;
+              state.config.astrolabeStyle = p.astrolabeStyle || state.config.astrolabeStyle;
+              state.config.revealStyle = p.revealStyle || state.config.revealStyle;
+              state.config.tagline = p.tagline || state.config.tagline;
+              state.config.subtitleCn = p.subtitleCn || state.config.subtitleCn;
+              state.config.rarityTag = p.rarityTag || state.config.rarityTag;
+              const artUrls = buildArtUrlsForPreset(p);
+              state.config.customImage = !artUrls && p.awake ? p.awake : "";
+              state.config.customClosedImage = !artUrls && p.closed ? p.closed : "";
+              syncUI();
+              pushPreview({
+                artUrls,
+                customImageUrl: state.config.customImage ? "../" + state.config.customImage : "",
+                customClosedImageUrl: state.config.customClosedImage ? "../" + state.config.customClosedImage : "",
+                rarityTag: p.rarityTag || "ZERO-G // PROTOCOL",
+              });
+              setToast("已切换预设：" + (p.name || p.id));
+            };
+            list.appendChild(card);
+          });
+        }
+
+        function syncUI() {
+          const c = state.config;
+          document.querySelectorAll("[data-playmode]").forEach((el) => el.classList.toggle("active", el.dataset.playmode === c.playMode));
+          document.querySelectorAll("[data-theme]").forEach((el) => el.classList.toggle("active", el.dataset.theme === c.theme));
+          document.querySelectorAll("[data-astrolabe]").forEach((el) => el.classList.toggle("active", el.dataset.astrolabe === c.astrolabeStyle));
+          document.querySelectorAll("[data-fx]").forEach((el) => el.classList.toggle("active", el.dataset.fx === c.fxStyle));
+          document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.toggle("active", el.dataset.reveal === c.revealStyle));
+
+          document.getElementById("chk-custom-colors").checked = Boolean(c.customColors && c.customColors.enabled);
+          document.getElementById("col-primary").value = (c.customColors && c.customColors.primary) || "#F5B73B";
+          document.getElementById("col-secondary").value = (c.customColors && c.customColors.secondary) || "#5CE1E6";
+          document.getElementById("col-bg").value = (c.customColors && c.customColors.bg) || "#07080D";
+
+          document.getElementById("sel-density").value = c.particleDensity || "high";
+          document.getElementById("rng-shake").value = c.shakeIntensity ?? 1.0;
+          document.getElementById("lbl-shake").textContent = Number(c.shakeIntensity ?? 1.0).toFixed(1);
+          document.getElementById("rng-dur").value = c.durationSec ?? 6.5;
+          document.getElementById("lbl-dur").textContent = Number(c.durationSec ?? 6.5).toFixed(1);
+          scrubber.max = Number(c.durationSec ?? 6.5);
+          document.getElementById("chk-parallax").checked = c.mouseParallax !== false;
+
+          document.getElementById("inp-user").value = c.userName || "";
+          document.getElementById("inp-tagline").value = c.tagline || "";
+          document.getElementById("inp-subcn").value = c.subtitleCn || "";
+          document.getElementById("inp-rarity").value = c.rarityTag || "ZERO-G // PROTOCOL";
+          document.getElementById("chk-latenight").checked = c.lateNightGreeting !== false;
+          document.getElementById("chk-rarity").checked = c.showRarityBadge !== false;
+          document.getElementById("chk-sound").checked = c.enableSound !== false;
+          document.getElementById("inp-agypath").value = c.antigravityPath || "";
+          renderPresetList();
+        }
+
+        // Bind option clicks
+        document.querySelectorAll("[data-playmode]").forEach((el) => (el.onclick = () => { state.config.playMode = el.dataset.playmode; syncUI(); }));
+        document.querySelectorAll("[data-astrolabe]").forEach((el) => (el.onclick = () => { state.config.astrolabeStyle = el.dataset.astrolabe; syncUI(); pushPreview(); }));
+        document.querySelectorAll("[data-fx]").forEach((el) => (el.onclick = () => { state.config.fxStyle = el.dataset.fx; syncUI(); pushPreview(); }));
+        document.querySelectorAll("[data-reveal]").forEach((el) => (el.onclick = () => { state.config.revealStyle = el.dataset.reveal; syncUI(); pushPreview(); }));
+
+        ["chk-custom-colors", "col-primary", "col-secondary", "col-bg"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", () => {
+            state.config.customColors = {
+              enabled: document.getElementById("chk-custom-colors").checked,
+              primary: document.getElementById("col-primary").value,
+              secondary: document.getElementById("col-secondary").value,
+              bg: document.getElementById("col-bg").value,
+            };
+            pushPreview();
+          });
+        });
+
+        document.getElementById("sel-density").onchange = (e) => { state.config.particleDensity = e.target.value; pushPreview(); };
+        document.getElementById("rng-shake").oninput = (e) => { state.config.shakeIntensity = parseFloat(e.target.value); syncUI(); pushPreview(); };
+        document.getElementById("rng-dur").oninput = (e) => { state.config.durationSec = parseFloat(e.target.value); syncUI(); pushPreview(); };
+        document.getElementById("chk-parallax").onchange = (e) => { state.config.mouseParallax = e.target.checked; pushPreview(); };
+        document.getElementById("inp-user").oninput = (e) => { state.config.userName = e.target.value; pushPreview(); };
+        document.getElementById("inp-tagline").oninput = (e) => { state.config.tagline = e.target.value; pushPreview(); };
+        document.getElementById("inp-subcn").oninput = (e) => { state.config.subtitleCn = e.target.value; pushPreview(); };
+        document.getElementById("inp-rarity").oninput = (e) => { state.config.rarityTag = e.target.value; pushPreview(); };
+        document.getElementById("chk-latenight").onchange = (e) => { state.config.lateNightGreeting = e.target.checked; pushPreview(); };
+        document.getElementById("chk-rarity").onchange = (e) => { state.config.showRarityBadge = e.target.checked; pushPreview(); };
+        document.getElementById("chk-sound").onchange = (e) => { state.config.enableSound = e.target.checked; };
+        document.getElementById("inp-agypath").oninput = (e) => { state.config.antigravityPath = e.target.value; };
+
+        // File uploads
+        document.querySelectorAll(".upload-input").forEach((inp) => {
+          inp.addEventListener("change", (ev) => {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const slot = inp.dataset.slot;
+            const presetId = document.getElementById("upload-preset-id").value.trim() || "my-mj-hero";
+            const reader = new FileReader();
+            reader.onload = async () => {
+              setToast("正在上传 " + file.name + " ...");
+              const res = await fetch("/api/upload", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ preset: presetId, slot, filename: file.name, base64: reader.result }),
+              });
+              const data = await res.json();
+              if (data.ok) {
+                if (slot === "awake") state.config.customImage = data.relPath;
+                if (slot === "closed") state.config.customClosedImage = data.relPath;
+                if (slot === "audio") state.config.customAudio = data.relPath;
+                if (slot === "voice") state.config.customVoice = data.relPath;
+                state.config.activePreset = presetId;
+                await loadState();
+                setToast("已导入到角色包 " + presetId);
+              } else {
+                setToast("上传失败: " + data.error);
+              }
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+
+        // Transport controls
+        document.getElementById("btn-play").onclick = () => {
+          playing = !playing;
+          document.getElementById("btn-play").textContent = playing ? "暂停" : "播放";
+          frame.contentWindow.postMessage({ type: "setPlaying", playing }, "*");
+        };
+        document.getElementById("btn-replay").onclick = () => {
+          playing = true;
+          document.getElementById("btn-play").textContent = "暂停";
+          frame.contentWindow.postMessage({ type: "seek", time: 0 }, "*");
+          frame.contentWindow.postMessage({ type: "setPlaying", playing: true }, "*");
+        };
+        scrubber.oninput = () => {
+          playing = false;
+          document.getElementById("btn-play").textContent = "播放";
+          const t = parseFloat(scrubber.value);
+          frame.contentWindow.postMessage({ type: "setPlaying", playing: false }, "*");
+          frame.contentWindow.postMessage({ type: "seek", time: t }, "*");
+          timeReadout.textContent = `${t.toFixed(2)} / ${Number(state.config.durationSec || 6.5).toFixed(2)}s`;
+        };
+        document.querySelectorAll("[data-jump]").forEach((btn) => {
+          btn.onclick = () => {
+            playing = false;
+            document.getElementById("btn-play").textContent = "播放";
+            const t = parseFloat(btn.dataset.jump);
+            scrubber.value = t;
+            frame.contentWindow.postMessage({ type: "setPlaying", playing: false }, "*");
+            frame.contentWindow.postMessage({ type: "seek", time: t }, "*");
+            timeReadout.textContent = `${t.toFixed(2)} / ${Number(state.config.durationSec || 6.5).toFixed(2)}s`;
+          };
+        });
+        window.addEventListener("message", (ev) => {
+          if (ev.data && ev.data.type === "timeUpdate") {
+            const t = Number(ev.data.time || 0);
+            scrubber.value = t;
+            timeReadout.textContent = `${t.toFixed(2)} / ${Number(state.config.durationSec || 6.5).toFixed(2)}s`;
+          }
+        });
+
+        async function saveConfig() {
+          const res = await fetch("/api/save-config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.config),
+          });
+          const data = await res.json();
+          setToast(data.ok ? "配置已保存到 config.json" : "保存失败");
+          return data.ok;
+        }
+        document.getElementById("btn-save").onclick = saveConfig;
+        document.getElementById("btn-fullscreen").onclick = async () => {
+          if (await saveConfig()) {
+            await fetch("/api/preview", { method: "POST" });
+            setToast("已拉起全屏预览窗口");
+          }
+        };
+
+        function getActiveArtUrls() {
+          if (state.config.customImage) return null;
+          const p = (state.presets || []).find((x) => x.id === state.config.activePreset);
+          return buildArtUrlsForPreset(p);
+        }
+
+        async function loadState() {
+          const res = await fetch("/api/state");
+          state = await res.json();
+          if (!state.config.customColors) {
+            state.config.customColors = { enabled: false, primary: "#F5B73B", secondary: "#5CE1E6", bg: "#07080D" };
+          }
+          syncUI();
+          pushPreview({
+            artUrls: getActiveArtUrls(),
+            customImageUrl: state.config.customImage ? "../" + state.config.customImage : "",
+            customClosedImageUrl: state.config.customClosedImage ? "../" + state.config.customClosedImage : "",
+          });
+        }
+
+        frame.addEventListener("load", () => {
+          pushPreview({
+            artUrls: getActiveArtUrls(),
+            customImageUrl: state.config.customImage ? "../" + state.config.customImage : "",
+            customClosedImageUrl: state.config.customClosedImage ? "../" + state.config.customClosedImage : "",
+          });
+        });
+
+        loadState();
+      })();
+    </script>
+  </body>
+</html>

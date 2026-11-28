@@ -1,0 +1,18 @@
+{
+  "id": "05-mecha-seraph",
+  "name": "零界机神 · 圣环核心",
+  "theme": "emerald-matrix",
+  "fxStyle": "eclipse-corona",
+  "astrolabeStyle": "cyber-hex",
+  "revealStyle": "laser-vertical",
+  "tagline": "Zero-G core online.",
+  "subtitleCn": "零界机神 · 翠渊核心",
+  "rarityTag": "05 // MECHA SERAPH",
+  "closed": "presets/05-mecha-seraph/closed.jpg",
+  "awake": "presets/05-mecha-seraph/awake.jpg",
+  "blueprint": "presets/05-mecha-seraph/blueprint.png",
+  "impactBw": "presets/05-mecha-seraph/impact_bw.jpg",
+  "impactGold": "presets/05-mecha-seraph/impact_accent.jpg",
+  "audio": "splash/assets/sfx_ignition.mp3",
+  "voice": ""
+}

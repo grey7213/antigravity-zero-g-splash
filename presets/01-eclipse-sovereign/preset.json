@@ -1,0 +1,18 @@
+{
+  "id": "01-eclipse-sovereign",
+  "name": "星骸日蚀 · 异瞳使徒",
+  "theme": "eclipse-gold",
+  "fxStyle": "sakuga-slash",
+  "astrolabeStyle": "armillary",
+  "revealStyle": "laser-vertical",
+  "tagline": "Beyond the stars, gravity lets go.",
+  "subtitleCn": "引力失重 · 异瞳觉醒",
+  "rarityTag": "01 // ECLIPSE SOVEREIGN",
+  "closed": "presets/01-eclipse-sovereign/closed.jpg",
+  "awake": "presets/01-eclipse-sovereign/awake.jpg",
+  "blueprint": "presets/01-eclipse-sovereign/blueprint.png",
+  "impactBw": "presets/01-eclipse-sovereign/impact_bw.jpg",
+  "impactGold": "presets/01-eclipse-sovereign/impact_accent.jpg",
+  "audio": "splash/assets/sfx_ignition.mp3",
+  "voice": ""
+}

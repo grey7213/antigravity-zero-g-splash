@@ -1,0 +1,18 @@
+{
+  "id": "02-astral-architect",
+  "name": "苍穹量子 · 赛博黑客",
+  "theme": "astral-cyan",
+  "fxStyle": "glitch-overdrive",
+  "astrolabeStyle": "cyber-hex",
+  "revealStyle": "radial-iris",
+  "tagline": "Neural link established. Welcome to the grid.",
+  "subtitleCn": "苍穹量子 · 赛博故障",
+  "rarityTag": "02 // ASTRAL ARCHITECT",
+  "closed": "presets/02-astral-architect/closed.jpg",
+  "awake": "presets/02-astral-architect/awake.jpg",
+  "blueprint": "presets/02-astral-architect/blueprint.png",
+  "impactBw": "presets/02-astral-architect/impact_bw.jpg",
+  "impactGold": "presets/02-astral-architect/impact_accent.jpg",
+  "audio": "splash/assets/sfx_ignition.mp3",
+  "voice": ""
+}

@@ -1,0 +1,18 @@
+{
+  "id": "04-celestial-oracle",
+  "name": "星穹神谕 · 弦月圣女",
+  "theme": "sakura-void",
+  "fxStyle": "constellation-burst",
+  "astrolabeStyle": "armillary",
+  "revealStyle": "radial-iris",
+  "tagline": "Moonlight binds the stars.",
+  "subtitleCn": "星穹神谕 · 弦月觉醒",
+  "rarityTag": "04 // CELESTIAL ORACLE",
+  "closed": "presets/04-celestial-oracle/closed.jpg",
+  "awake": "presets/04-celestial-oracle/awake.jpg",
+  "blueprint": "presets/04-celestial-oracle/blueprint.png",
+  "impactBw": "presets/04-celestial-oracle/impact_bw.jpg",
+  "impactGold": "presets/04-celestial-oracle/impact_accent.jpg",
+  "audio": "splash/assets/sfx_ignition.mp3",
+  "voice": ""
+}

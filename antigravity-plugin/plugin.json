@@ -1,0 +1,14 @@
+{
+  "name": "antigravity-splash",
+  "displayName": "Antigravity Zero-G Splash",
+  "version": "2.2.0",
+  "description": "Zero-gravity 3D astrolabe & anime awakening startup splash for Google Antigravity on Windows (native shortcut hook, 5 gacha packs, Visual Studio GUI, and in-Antigravity MCP controls).",
+  "author": {
+    "name": "Villainy"
+  },
+  "suggestedPrompts": [
+    "Switch my Antigravity startup animation to random gacha mode",
+    "Change my Antigravity splash preset to 03-crimson-ronin or 05-mecha-seraph",
+    "Open Zero-G Studio or preview my startup animation fullscreen"
+  ]
+}

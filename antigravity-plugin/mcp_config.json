@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "antigravity-splash": {
+      "command": "node",
+      "args": [
+        "mcp-server.mjs"
+      ]
+    }
+  }
+}

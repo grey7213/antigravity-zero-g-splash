@@ -1,0 +1,18 @@
+{
+  "id": "03-crimson-ronin",
+  "name": "赤蚀断界 · 双刀武士",
+  "theme": "crimson-zero",
+  "fxStyle": "sakuga-slash",
+  "astrolabeStyle": "orbit-blades",
+  "revealStyle": "constellation-draw",
+  "tagline": "Sever the gravity lock.",
+  "subtitleCn": "赤蚀断界 · 双月刃弧",
+  "rarityTag": "03 // CRIMSON RONIN",
+  "closed": "presets/03-crimson-ronin/closed.jpg",
+  "awake": "presets/03-crimson-ronin/awake.jpg",
+  "blueprint": "presets/03-crimson-ronin/blueprint.png",
+  "impactBw": "presets/03-crimson-ronin/impact_bw.jpg",
+  "impactGold": "presets/03-crimson-ronin/impact_accent.jpg",
+  "audio": "splash/assets/sfx_ignition.mp3",
+  "voice": ""
+}

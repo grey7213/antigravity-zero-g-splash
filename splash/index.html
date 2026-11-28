@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Antigravity — Zero-G Awakening v2.0</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #07080d;
+        user-select: none;
+        cursor: pointer;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        z-index: 2;
+      }
+      /* Custom MJ / single-or-dual character layer (100% file:// safe without getImageData taint) */
+      #custom-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: none;
+        overflow: hidden;
+        z-index: 1;
+      }
+      #custom-img-closed,
+      #custom-img-awake,
+      #custom-img-blueprint {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 28%;
+        opacity: 0;
+        will-change: opacity, transform, clip-path, filter;
+      }
+      #custom-img-blueprint {
+        filter: url(#ag-edge-blueprint);
+        mix-blend-mode: screen;
+      }
+      #skip-hint {
+        position: fixed;
+        bottom: 22px;
+        right: 30px;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        color: rgba(232, 238, 255, 0.38);
+        pointer-events: none;
+        z-index: 20;
+      }
+      svg#svg-filters {
+        position: absolute;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="svg-filters" aria-hidden="true">
+      <defs>
+        <filter id="ag-edge-blueprint" color-interpolation-filters="sRGB">
+          <feColorMatrix type="saturate" values="0" result="gray" />
+          <feConvolveMatrix
+            order="3"
+            kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1"
+            divisor="1"
+            bias="0"
+            in="gray"
+            result="edges"
+          />
+          <feComponentTransfer in="edges" result="boost">
+            <feFuncR type="gamma" amplitude="1.9" exponent="0.62" offset="0" />
+            <feFuncG type="gamma" amplitude="1.9" exponent="0.62" offset="0" />
+            <feFuncB type="gamma" amplitude="1.9" exponent="0.62" offset="0" />
+          </feComponentTransfer>
+          <feColorMatrix
+            id="ag-edge-tint"
+            type="matrix"
+            in="boost"
+            values="0.96 0 0 0 0  0.72 0 0 0 0  0.23 0 0 0 0  0 0 0 1 0"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <div id="custom-layer">
+      <img id="custom-img-closed" alt="" />
+      <img id="custom-img-awake" alt="" />
+      <img id="custom-img-blueprint" alt="" />
+    </div>
+
+    <canvas id="stage"></canvas>
+
+    <div id="skip-hint">CLICK / ESC TO ENTER ANTIGRAVITY</div>
+    <audio id="ignition-audio" src="assets/sfx_ignition.mp3" preload="auto"></audio>
+    <audio id="voice-audio" preload="auto"></audio>
+
+    <script src="runtime-config.js" onerror="window.__AGY_SPLASH_CONFIG=window.__AGY_SPLASH_CONFIG||{}"></script>
+    <script src="engine.js"></script>
+  </body>
+</html>
