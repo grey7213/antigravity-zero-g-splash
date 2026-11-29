@@ -8,7 +8,7 @@ set "AGY=%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe"
 
 echo.
 echo  ================================================================
-echo   Antigravity Zero-G Splash v3.0 - Native Installer
+echo   Antigravity Zero-G Splash v3.1 - Native Installer
 echo  ================================================================
 echo.
 

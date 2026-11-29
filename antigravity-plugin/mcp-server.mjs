@@ -230,7 +230,7 @@ function handleRpc(msg) {
       result: {
         protocolVersion: (params && params.protocolVersion) || "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "antigravity-splash", version: "3.0.0" },
+        serverInfo: { name: "antigravity-splash", version: "3.1.0" },
       },
     });
     return;

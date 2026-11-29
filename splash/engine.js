@@ -91,6 +91,8 @@
   splitBuf.width = W;
   splitBuf.height = H;
   const sctx = splitBuf.getContext("2d");
+  // Lazily created buffer for the phase-1 line-art draw-on reveal
+  let drawBuf = null;
 
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -127,6 +129,149 @@
   function easeInOutCubic(x) {
     const t = clamp(x, 0, 1);
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+
+  // ------------------------------------------------------------
+  // Ink-brush typography (Ma Shan Zheng, SIL OFL 1.1) + procedural brush swashes
+  // ------------------------------------------------------------
+  const BRUSH = '"Ma Shan Zheng", "STXingkai", "KaiTi", serif';
+
+  // Hand-painted bristle swash from (x0,y0) to (x1,y1); prog 0..1 paints it left to right
+  function paintSwash(c, x0, y0, x1, y1, thick, rgb, seed, prog, alpha) {
+    if (prog <= 0 || alpha <= 0) return;
+    const r = mulberry32(seed);
+    const dx = x1 - x0, dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    const nx = -dy / len, ny = dx / len;
+    const bend = (r() - 0.5) * thick * 0.9;
+    const end = Math.min(1, prog);
+    const steps = 40;
+    const half = (u, ph) => thick * 0.5 * Math.pow(Math.sin(Math.min(1, u * 1.08) * Math.PI), 0.55) * (0.85 + 0.15 * Math.sin(u * 17 + ph));
+    c.save();
+    c.lineCap = "round";
+    c.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const u = (i / steps) * end;
+      const b = Math.sin(u * Math.PI) * bend + half(u, seed);
+      const px = x0 + dx * u + nx * b, py = y0 + dy * u + ny * b;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const u = (i / steps) * end;
+      const b = Math.sin(u * Math.PI) * bend - half(u, seed + 2);
+      c.lineTo(x0 + dx * u + nx * b, y0 + dy * u + ny * b);
+    }
+    c.closePath();
+    c.fillStyle = `rgba(${rgb}, ${(alpha * 0.82).toFixed(3)})`;
+    c.fill();
+    // dry bristles (飞白) trailing along the stroke
+    for (let i = 0; i < 34; i++) {
+      const off = (r() - 0.5) * thick * 1.05;
+      const s0 = r() * 0.12, s1 = Math.min(end, 0.72 + r() * 0.34);
+      const a = alpha * (0.25 + r() * 0.6), lw = 0.8 + r() * (thick / 16);
+      if (s1 <= s0) continue;
+      c.strokeStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
+      c.lineWidth = lw;
+      c.beginPath();
+      for (let k = 0; k <= 12; k++) {
+        const u = s0 + (s1 - s0) * (k / 12);
+        const b = Math.sin(u * Math.PI) * bend + off * (0.6 + 0.4 * Math.sin(u * Math.PI));
+        const px = x0 + dx * u + nx * b, py = y0 + dy * u + ny * b;
+        if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  // Pre-rendered calligraphy glyph: rough ink, 飞白 streaks, splatter, white halo, red seal
+  const brushCache = {};
+  function brushGlyph(ch, size, seed, sealText) {
+    const key = ch + size + seed + (sealText || "");
+    if (brushCache[key]) return brushCache[key];
+    const S = Math.round(size * 1.6);
+    const glyph = document.createElement("canvas");
+    glyph.width = glyph.height = S;
+    const gc = glyph.getContext("2d");
+    const r = mulberry32(seed);
+    gc.textAlign = "center";
+    gc.textBaseline = "middle";
+    gc.font = `${size}px ${BRUSH}`;
+    gc.fillStyle = "#0A0A0E";
+    for (let i = 0; i < 4; i++) gc.fillText(ch, S / 2 + (r() - 0.5) * 7, S / 2 + (r() - 0.5) * 7);
+    // 飞白 only where the brush runs dry: the trailing (right / lower-right) third of the strokes,
+    // carved by a soft-edged band so the glyph body stays solid ink
+    const dry = document.createElement("canvas");
+    dry.width = dry.height = S;
+    const dc = dry.getContext("2d");
+    for (let i = 0; i < 70; i++) {
+      const y = S * (0.2 + r() * 0.62), x = S * (0.5 + r() * 0.24);
+      const L = 40 + r() * 150;
+      dc.strokeStyle = `rgba(0,0,0,${(0.55 + r() * 0.45).toFixed(2)})`;
+      dc.lineWidth = 1 + r() * 3.2;
+      dc.beginPath();
+      dc.moveTo(x, y);
+      dc.quadraticCurveTo(x + L * 0.5, y - L * 0.12 + (r() - 0.5) * 10, x + L, y - L * 0.3);
+      dc.stroke();
+    }
+    dc.globalCompositeOperation = "destination-in";
+    const band = dc.createLinearGradient(S * 0.45, 0, S * 0.8, 0);
+    band.addColorStop(0, "rgba(0,0,0,0)");
+    band.addColorStop(0.45, "rgba(0,0,0,1)");
+    band.addColorStop(1, "rgba(0,0,0,1)");
+    dc.fillStyle = band;
+    dc.fillRect(0, 0, S, S);
+    gc.globalCompositeOperation = "destination-out";
+    gc.drawImage(dry, 0, 0);
+    gc.globalCompositeOperation = "source-over";
+    const out = document.createElement("canvas");
+    out.width = out.height = S;
+    const oc = out.getContext("2d");
+    const halo = document.createElement("canvas");
+    halo.width = halo.height = S;
+    const hc = halo.getContext("2d");
+    hc.filter = "blur(9px)";
+    for (let i = 0; i < 3; i++) hc.drawImage(glyph, 0, 0);
+    hc.filter = "none";
+    hc.globalCompositeOperation = "source-in";
+    hc.fillStyle = "#FFFFFF";
+    hc.fillRect(0, 0, S, S);
+    oc.drawImage(halo, 0, 0);
+    oc.drawImage(halo, 0, 0);
+    oc.drawImage(glyph, 0, 0);
+    // ink spray flung along the slash direction (drawn after the halo so drops stay pure ink)
+    oc.fillStyle = "#0A0A0E";
+    for (let i = 0; i < 46; i++) {
+      const u = r();
+      const px = S * (0.58 + u * 0.36) + (r() - 0.5) * S * 0.08;
+      const py = S * (0.42 - u * 0.24) + (r() - 0.5) * S * 0.16;
+      const rad = (r() < 0.8 ? 1.2 + r() * 4.5 : 6 + r() * 9) * (1 - u * 0.5);
+      oc.beginPath();
+      oc.ellipse(px, py, rad * 1.6, rad, -0.45, 0, Math.PI * 2);
+      oc.fill();
+    }
+    if (sealText) {
+      const ss = size * 0.2;
+      oc.save();
+      oc.translate(S * 0.75, S * 0.72);
+      oc.rotate(-0.08);
+      oc.fillStyle = "#C8161E";
+      oc.fillRect(-ss / 2, -ss, ss, ss * 2);
+      oc.fillStyle = "#FFF4EC";
+      oc.textAlign = "center";
+      oc.textBaseline = "middle";
+      oc.font = `${Math.round(ss * 0.78)}px ${BRUSH}`;
+      [...sealText].forEach((c2, i) => oc.fillText(c2, 0, -ss * 0.5 + i * ss));
+      oc.globalCompositeOperation = "destination-out";
+      for (let i = 0; i < 90; i++) {
+        oc.fillStyle = `rgba(0,0,0,${(0.3 + r() * 0.7).toFixed(2)})`;
+        oc.fillRect((r() - 0.5) * ss, (r() - 0.5) * ss * 2, 1 + r() * 3, 1 + r() * 3);
+      }
+      oc.restore();
+    }
+    brushCache[key] = out;
+    return out;
   }
 
   // Dynamic preset art loader
@@ -514,11 +659,30 @@
     const charLift = t >= 1.95 ? -44 * smoothstep(1.95, 2.75, t) : 0;
 
     if (t < 0.85 && ART.sketchInk) {
+      // Lines draw themselves outward from the chest core (pen-on-paper reveal)
+      if (!drawBuf) {
+        drawBuf = document.createElement("canvas");
+        drawBuf.width = W;
+        drawBuf.height = H;
+      }
+      const dg = drawBuf.getContext("2d");
+      dg.globalCompositeOperation = "source-over";
+      dg.clearRect(0, 0, W, H);
+      dg.drawImage(ART.sketchInk, 0, 0, W, H);
+      const rp = easeInOutCubic(clamp(t / 0.72, 0, 1));
+      const rr = 40 + rp * Math.hypot(W, H) * 0.62;
+      const rg = dg.createRadialGradient(W * 0.5, H * 0.56, 0, W * 0.5, H * 0.56, rr);
+      rg.addColorStop(0, "rgba(0,0,0,1)");
+      rg.addColorStop(0.82, "rgba(0,0,0,1)");
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      dg.globalCompositeOperation = "destination-in";
+      dg.fillStyle = rg;
+      dg.fillRect(0, 0, W, H);
       g.save();
       g.translate(boilX, boilY);
       g.globalCompositeOperation = "screen";
-      g.globalAlpha = smoothstep(0.02, 0.35, t) * 0.95;
-      g.drawImage(ART.sketchInk, 0, 0, W, H);
+      g.globalAlpha = 0.98;
+      g.drawImage(drawBuf, 0, 0, W, H);
       g.restore();
 
       // 3 Diagonal white-gold ink brush slashes carving the screen
@@ -673,18 +837,17 @@
         g.restore();
       }
 
-      // Giant Sakuga Impact Kanji drawn ON TOP of rays/shards with thick dark ink outline
-      if (p3 >= 0.11 && p3 < 0.21) {
+      // Calligraphy 「破」 slams in over the impact frames: brush swash + ink glyph + seal
+      if (p3 >= 0.07 && p3 < 0.28) {
+        const k = clamp((p3 - 0.07) / 0.06, 0, 1);
+        const slam = 1 + 0.28 * (1 - easeOutExpo(k));
         g.save();
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.font = '900 540px "Georgia", "Songti SC", "SimSun", serif';
-        g.lineJoin = "round";
-        g.strokeStyle = "#07080D";
-        g.lineWidth = 34;
-        g.strokeText("破", W * 0.5, H * 0.47);
-        g.fillStyle = palette.primary;
-        g.fillText("破", W * 0.5, H * 0.47);
+        paintSwash(g, W * 0.16, H * 0.66, W * 0.86, H * 0.3, 210, palette.primaryRgb, 4242, easeOutExpo(k * 1.4), 0.95);
+        g.translate(W * 0.5, H * 0.47);
+        g.rotate(-0.07);
+        g.scale(slam, slam);
+        const po = brushGlyph("破", 620, 77, "失重");
+        g.drawImage(po, -po.width / 2, -po.height / 2);
         g.restore();
       }
     }
@@ -858,20 +1021,32 @@
       g.fillStyle = sc;
       g.fillRect(0, H * 0.78, W, H * 0.22);
 
+      // hand-painted ink swash under the brush title
+      const sw = easeOutExpo(clamp((t - 2.2) / 0.42, 0, 1));
+      paintSwash(g, W * 0.5 - 260, 902, W * 0.5 + 270, 884, 78, palette.primaryRgb, 913, sw, 0.78);
       g.textAlign = "center";
-      g.shadowColor = "rgba(0,0,0,0.88)";
-      g.shadowBlur = 14;
+      g.shadowColor = "rgba(0,0,0,0.9)";
+      g.shadowBlur = 16;
+      const tIn = easeOutExpo(clamp((t - 2.3) / 0.3, 0, 1));
+      g.save();
+      g.translate(W * 0.5, 928);
+      g.scale(1.18 - 0.18 * tIn, 1.18 - 0.18 * tIn);
+      g.globalAlpha *= tIn;
       g.fillStyle = palette.silver;
-      g.font = '700 46px "Georgia", "Songti SC", "SimSun", serif';
-      g.fillText("A N T I G R A V I T Y", W * 0.5, 938);
+      g.font = `96px ${BRUSH}`;
+      g.fillText("反重力", 0, 0);
+      g.restore();
+
+      g.fillStyle = `rgba(${palette.silverRgb}, 0.82)`;
+      g.font = '600 15px "Segoe UI", sans-serif';
+      g.fillText("A  N  T  I  G  R  A  V  I  T  Y", W * 0.5, 966);
 
       g.fillStyle = palette.primary;
-      g.font = '600 24px "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif';
-      g.fillText(getGreeting(), W * 0.5, 982);
-
-      g.fillStyle = `rgba(${palette.silverRgb}, 0.90)`;
-      g.font = '400 18px "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif';
-      g.fillText(`${cfg.subtitleCn || ""}  ·  ${cfg.tagline || ""}`, W * 0.5, 1018);
+      g.font = `30px ${BRUSH}`;
+      g.fillText((cfg.subtitleCn || "").replace(/\s*·\s*/g, "\u3000"), W * 0.5, 1008);
+      g.fillStyle = `rgba(${palette.silverRgb}, 0.72)`;
+      g.font = 'italic 400 17px "Georgia", serif';
+      g.fillText(`${getGreeting()}  \u2014  ${cfg.tagline || ""}`, W * 0.5, 1042);
       g.restore();
     }
 
@@ -1150,8 +1325,11 @@
           ctx.globalAlpha = smoothstep(5.58, 5.88, t) * logoFade;
           ctx.textAlign = "center";
           ctx.fillStyle = palette.silver;
-          ctx.font = '600 22px "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif';
-          ctx.fillText("WORKSPACE READY · 零重力协议已就绪", W * 0.5, H * 0.58);
+          ctx.font = `44px ${BRUSH}`;
+          ctx.fillText("零重力\u3000已就绪", W * 0.5, H * 0.585);
+          ctx.fillStyle = `rgba(${palette.silverRgb}, 0.6)`;
+          ctx.font = '600 13px "Segoe UI", sans-serif';
+          ctx.fillText("W O R K S P A C E   R E A D Y", W * 0.5, H * 0.585 + 40);
           ctx.restore();
         }
       }
@@ -1226,7 +1404,9 @@
   });
 
   const isHeadlessVerify = urlParams.has("t");
-  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  const fontsReady = document.fonts
+    ? Promise.all([document.fonts.load(`96px ${BRUSH}`, "破反重力已就绪"), document.fonts.ready]).catch(() => {})
+    : Promise.resolve();
   if (isHeadlessVerify) {
     Promise.all([fontsReady, imagesReady]).then(() => {
       renderAt(parseFloat(urlParams.get("t")) || 0);
